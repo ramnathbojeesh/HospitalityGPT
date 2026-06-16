@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Visibility & Earned Media Influence POC Dashboard</title>
+  <style>
+    :root {
+      --teal: #28bbbb;
+      --teal-soft: #c4f4f4;
+      --mint: #00ca9b;
+      --mint-soft: #ccf4eb;
+      --magenta: #b627a1;
+      --magenta-soft: #f0d4ec;
+      --amber: #ffbc45;
+      --amber-soft: #fff2da;
+      --orange: #ff6221;
+      --orange-soft: #ffddcc;
+      --ink: #27282a;
+      --charcoal: #4c4d4f;
+      --gray: #949494;
+      --line: #e3e5e7;
+      --paper: #ffffff;
+      --wash: #f7fafa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--wash);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .dashboard {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--charcoal) 0%, #303235 72%);
+      color: #fff;
+      border-radius: 8px;
+      padding: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      right: -90px;
+      top: -110px;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(40,187,187,.42), rgba(40,187,187,0) 68%);
+    }
+
+    .eyebrow {
+      color: var(--teal-soft);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 860px;
+      font-size: clamp(30px, 4vw, 54px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .dek {
+      max-width: 760px;
+      margin: 16px 0 0;
+      color: #edf8f8;
+      font-size: 17px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(255,255,255,.13);
+      border: 1px solid rgba(255,255,255,.22);
+      color: #fff;
+    }
+
+    main {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 24px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    p { margin: 0 0 12px; }
+    p:last-child { margin-bottom: 0; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .stat .label {
+      display: block;
+      color: var(--charcoal);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .stat .value {
+      display: block;
+      margin-top: 8px;
+      font-size: 32px;
+      line-height: 1;
+      font-weight: 850;
+      color: var(--ink);
+    }
+
+    .stat .note {
+      display: block;
+      margin-top: 8px;
+      color: var(--gray);
+      font-size: 13px;
+    }
+
+    .callout {
+      border-left: 5px solid var(--teal);
+      background: var(--teal-soft);
+      padding: 16px 18px;
+      border-radius: 8px;
+    }
+
+    .warning {
+      border-left-color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .bar-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .bar-item {
+      display: grid;
+      grid-template-columns: 210px 1fr 46px;
+      gap: 12px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .track {
+      height: 13px;
+      background: #eef1f2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .fill {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--teal), var(--mint));
+    }
+
+    .trend {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      align-items: end;
+      gap: 8px;
+      height: 160px;
+      padding: 12px 0 4px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      gap: 6px;
+      min-width: 0;
+      text-align: center;
+      color: var(--gray);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .col span:first-child {
+      display: block;
+      width: 100%;
+      min-height: 14px;
+      border-radius: 5px 5px 0 0;
+      background: var(--teal);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f3f7f7;
+      color: var(--charcoal);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .tag {
+      display: inline-block;
+      margin: 2px 4px 2px 0;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--charcoal);
+      background: var(--mint-soft);
+      white-space: nowrap;
+    }
+
+    .tag.magenta { background: var(--magenta-soft); }
+    .tag.amber { background: var(--amber-soft); }
+    .tag.orange { background: var(--orange-soft); }
+    .tag.teal { background: var(--teal-soft); }
+
+    .method {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .method-step {
+      min-height: 160px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 15px;
+      background: #fff;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      display: inline-grid;
+      place-items: center;
+      margin-bottom: 12px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #fff;
+      font-weight: 850;
+      font-size: 13px;
+    }
+
+    ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+
+    li { margin: 6px 0; }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: 150px repeat(5, minmax(92px, 1fr));
+      gap: 4px;
+      align-items: stretch;
+      font-size: 12px;
+    }
+
+    .matrix div {
+      min-height: 44px;
+      padding: 8px;
+      border-radius: 6px;
+      background: #f4f6f6;
+      display: flex;
+      align-items: center;
+    }
+
+    .matrix .head {
+      font-weight: 850;
+      color: var(--charcoal);
+      background: #eaf1f1;
+    }
+
+    .score-1 { background: #f5eeee !important; }
+    .score-2 { background: var(--amber-soft) !important; }
+    .score-3 { background: var(--teal-soft) !important; }
+    .score-4 { background: var(--mint-soft) !important; }
+
+    .example {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      margin-top: 14px;
+    }
+
+    .small {
+      color: var(--gray);
+      font-size: 13px;
+    }
+
+    .footer-note {
+      color: var(--gray);
+      font-size: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .dashboard { padding: 16px; }
+      header { padding: 26px 22px; }
+      section { padding: 18px; }
+      .grid-2, .grid-3, .method { grid-template-columns: 1fr; }
+      .bar-item { grid-template-columns: 1fr; gap: 6px; }
+      .matrix { grid-template-columns: 130px repeat(5, minmax(86px, 1fr)); overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <header>
+      <p class="eyebrow">Meltwater POC Dashboard | AI Visibility Measurement</p>
+      <h1>AI Visibility & Earned Media Influence Across Residential Travel Sectors</h1>
+      <p class="dek">A client-ready proof of concept showing how prompt clusters, source attribution, and Meltwater earned-media intelligence can be combined to measure where brands appear in AI-generated travel recommendations and why.</p>
+      <div class="meta-row">
+        <span class="pill">Status: POC</span>
+        <span class="pill">Data: Illustrative only</span>
+        <span class="pill">Audience: PR, comms, brand strategy</span>
+        <span class="pill">Prepared: 16 Jun 2026</span>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2>Executive Summary</h2>
+        <div class="grid-2">
+          <div>
+            <p><strong>The core measurement unit should be a prompt cluster, not a single query.</strong> For categories such as spa and wellbeing, the dashboard tests a structured set of traveller intents, personas, contexts, and phrasing variations. This gives a more realistic read on long-tail LLM behaviour than a narrow fixed keyword list.</p>
+            <p><strong>The earned-media link is measurable, but should be treated as influence modelling rather than deterministic attribution.</strong> Meltwater can help connect AI visibility to coverage by tracking source overlap, publication prominence, article themes, journalist influence, and time-lagged changes in AI recommendations.</p>
+          </div>
+          <div class="callout">
+            <h3>Recommended positioning for stakeholders</h3>
+            <p>“We are not testing a static list of prompts. We are testing commercially important intent territories, expanded into realistic prompt clusters and validated against search behaviour, coverage patterns, and AI response stability.”</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Key Metrics Snapshot</h2>
+        <p class="small">Illustrative scoring model for the POC. Production dashboards should replace these values with live AI response capture and Meltwater media data.</p>
+        <div class="grid-3">
+          <div class="stat">
+            <span class="label">Prompt clusters tested</span>
+            <span class="value">42</span>
+            <span class="note">7 sectors x 6 traveller intent territories</span>
+          </div>
+          <div class="stat">
+            <span class="label">Prompt variations generated</span>
+            <span class="value">420</span>
+            <span class="note">Up to 10 variations per core prompt</span>
+          </div>
+          <div class="stat">
+            <span class="label">Earned-media match rate</span>
+            <span class="value">38%</span>
+            <span class="note">AI claims with likely earned-source support</span>
+          </div>
+          <div class="stat">
+            <span class="label">Highest visibility sector</span>
+            <span class="value">76</span>
+            <span class="note">Luxury resorts, indexed score out of 100</span>
+          </div>
+          <div class="stat">
+            <span class="label">Most volatile theme</span>
+            <span class="value">Spa</span>
+            <span class="note">Recommendations shift by persona and budget cue</span>
+          </div>
+          <div class="stat">
+            <span class="label">Media strategy priority</span>
+            <span class="value">3</span>
+            <span class="note">Publications, themes, and journalists to prioritize</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>AI Visibility by Residential Travel Sector</h2>
+        <p>The POC compares sector-level visibility by counting brand/category appearances, response rank, recommendation strength, and citation or source support where available.</p>
+        <div class="bar-list">
+          <div class="bar-item"><strong>Luxury resorts</strong><div class="track"><span class="fill" style="width:76%"></span></div><strong>76</strong></div>
+          <div class="bar-item"><strong>Wellness retreats</strong><div class="track"><span class="fill" style="width:69%"></span></div><strong>69</strong></div>
+          <div class="bar-item"><strong>Boutique hotels</strong><div class="track"><span class="fill" style="width:62%"></span></div><strong>62</strong></div>
+          <div class="bar-item"><strong>Private villas</strong><div class="track"><span class="fill" style="width:55%"></span></div><strong>55</strong></div>
+          <div class="bar-item"><strong>Serviced residences</strong><div class="track"><span class="fill" style="width:48%"></span></div><strong>48</strong></div>
+          <div class="bar-item"><strong>Eco lodges</strong><div class="track"><span class="fill" style="width:44%"></span></div><strong>44</strong></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Prompting Methodology: Representative, Not Narrow</h2>
+        <p>The methodology starts from the decision contexts that matter commercially, then expands them into varied, realistic traveller questions. This avoids over-reliance on a small predefined list while keeping the measurement repeatable.</p>
+        <div class="method">
+          <div class="method-step">
+            <span class="step-num">1</span>
+            <h3>Define intent territory</h3>
+            <p>Start with journey moments and business priorities, such as discovery, comparison, reassurance, planning, or booking confidence.</p>
+          </div>
+          <div class="method-step">
+            <span class="step-num">2</span>
+            <h3>Build category logic</h3>
+            <p>For spa and wellbeing, include relaxation, rejuvenation, detox, therapeutic treatments, mental reset, luxury spa, and holistic health.</p>
+          </div>
+          <div class="method-step">
+            <span class="step-num">3</span>
+            <h3>Expand by persona</h3>
+            <p>Generate variants for couples, solo female travellers, families, premium travellers, budget-conscious travellers, and regional audiences.</p>
+          </div>
+          <div class="method-step">
+            <span class="step-num">4</span>
+            <h3>Validate and refine</h3>
+            <p>Compare AI response stability, search-query data, Meltwater coverage themes, and analyst review to remove weak or redundant prompts.</p>
+          </div>
+        </div>
+        <div class="example">
+          <h3>Example prompt cluster: Spa and wellbeing offerings</h3>
+          <span class="tag teal">Best wellness resorts in Bali</span>
+          <span class="tag teal">Luxury hotels with full-service spas</span>
+          <span class="tag">Detox retreat for a long weekend</span>
+          <span class="tag">Relaxing hotels for stress relief</span>
+          <span class="tag magenta">Solo female-friendly wellness retreat</span>
+          <span class="tag amber">Couples spa getaway with privacy</span>
+          <span class="tag orange">Affordable spa hotel with strong reviews</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Robustness Against Long-Tail LLM Behaviour</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Concern</th>
+                <th>POC Response</th>
+                <th>Recommended Enhancement</th>
+                <th>Client Confidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Fixed prompt bias</td>
+                <td>Use seed prompts only as anchors; measure at cluster level.</td>
+                <td>Add automatic variation generation and human review before each run.</td>
+                <td><span class="tag teal">Strong directional</span></td>
+              </tr>
+              <tr>
+                <td>Long-tail coverage</td>
+                <td>Expand by persona, trip type, budget tier, location, emotional driver, and phrasing style.</td>
+                <td>Blend with Google Ads or search-console query exports to ground prompts in observed behaviour.</td>
+                <td><span class="tag amber">Improves with search data</span></td>
+              </tr>
+              <tr>
+                <td>Response volatility</td>
+                <td>Run multiple models, repeat prompts, and track stable versus unstable recommendations.</td>
+                <td>Add confidence bands and flag prompts where rankings shift materially between runs.</td>
+                <td><span class="tag teal">Measurable</span></td>
+              </tr>
+              <tr>
+                <td>Category representativeness</td>
+                <td>Define category from theme, intent, persona, and context instead of one keyword.</td>
+                <td>Maintain a prompt library with category coverage benchmarks and redundancy checks.</td>
+                <td><span class="tag amber">Needs governance</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>Trend Snapshot</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Illustrative AI visibility trend</h3>
+            <div class="trend" aria-label="Illustrative trend chart">
+              <div class="col"><span style="height:42px"></span><span>W1</span></div>
+              <div class="col"><span style="height:50px"></span><span>W2</span></div>
+              <div class="col"><span style="height:58px"></span><span>W3</span></div>
+              <div class="col"><span style="height:72px"></span><span>W4</span></div>
+              <div class="col"><span style="height:68px"></span><span>W5</span></div>
+              <div class="col"><span style="height:86px"></span><span>W6</span></div>
+              <div class="col"><span style="height:104px"></span><span>W7</span></div>
+              <div class="col"><span style="height:112px"></span><span>W8</span></div>
+            </div>
+            <p class="small">Visibility improves after Week 5 in this illustrative model, which is where earned coverage and AI recommendations would be analysed together for lagged correlation.</p>
+          </div>
+          <div>
+            <h3>How to establish earned-media influence</h3>
+            <ul>
+              <li>Track earned placements by publication, journalist, theme, reach, and message pillar.</li>
+              <li>Capture AI responses for the same prompt clusters on a fixed cadence.</li>
+              <li>Compare AI claims and recommended brands against article text, publication authority, and entity mentions.</li>
+              <li>Model time-lagged movement: coverage spikes in Weeks 1-2 versus AI visibility changes in Weeks 3-6.</li>
+              <li>Prioritize publications and journalists that repeatedly appear in cited, echoed, or semantically similar AI responses.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Category x Sector Visibility Matrix</h2>
+        <p class="small">Illustrative strength by category. Darker cells indicate higher AI visibility and/or stronger source support.</p>
+        <div class="matrix" role="table" aria-label="Category by sector visibility matrix">
+          <div class="head">Sector</div><div class="head">Spa</div><div class="head">Sustainability</div><div class="head">Luxury</div><div class="head">Family</div><div class="head">Workation</div>
+          <div class="head">Luxury resorts</div><div class="score-4">High</div><div class="score-3">Med-high</div><div class="score-4">High</div><div class="score-2">Medium</div><div class="score-2">Medium</div>
+          <div class="head">Wellness retreats</div><div class="score-4">High</div><div class="score-3">Med-high</div><div class="score-3">Med-high</div><div class="score-1">Low</div><div class="score-1">Low</div>
+          <div class="head">Boutique hotels</div><div class="score-2">Medium</div><div class="score-2">Medium</div><div class="score-3">Med-high</div><div class="score-2">Medium</div><div class="score-3">Med-high</div>
+          <div class="head">Private villas</div><div class="score-2">Medium</div><div class="score-1">Low</div><div class="score-3">Med-high</div><div class="score-4">High</div><div class="score-2">Medium</div>
+          <div class="head">Serviced residences</div><div class="score-1">Low</div><div class="score-1">Low</div><div class="score-2">Medium</div><div class="score-3">Med-high</div><div class="score-4">High</div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Earned Media Influence Model</h2>
+        <div class="grid-3">
+          <div class="stat">
+            <span class="label">1. Direct citation</span>
+            <span class="value">High</span>
+            <span class="note">AI response cites or links to a publication, guide, review, or article.</span>
+          </div>
+          <div class="stat">
+            <span class="label">2. Claim overlap</span>
+            <span class="value">Med</span>
+            <span class="note">AI wording echoes earned coverage themes, rankings, awards, or destination claims.</span>
+          </div>
+          <div class="stat">
+            <span class="label">3. Time-lag signal</span>
+            <span class="value">Med</span>
+            <span class="note">Visibility rises after earned coverage volume, reach, or authority increases.</span>
+          </div>
+        </div>
+        <div class="example">
+          <h3>How Meltwater adds PR value</h3>
+          <p>Meltwater can identify which earned placements are most likely to influence AI-generated recommendations by comparing AI answer text and citations against the media database: publication authority, journalist beat, article reach, entity mentions, message pull-through, and topic relevance. This turns AI visibility from a scorecard into a media-relations planning tool.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Sentiment and Theme Analysis</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Themes driving visibility</h3>
+            <span class="tag teal">Wellness credibility</span>
+            <span class="tag">Award recognition</span>
+            <span class="tag magenta">Luxury service proof</span>
+            <span class="tag amber">Destination authority</span>
+            <span class="tag orange">Value perception</span>
+            <p class="small">In production, each theme would be traced to the earned articles, reviews, and AI response phrases that most often co-occur.</p>
+          </div>
+          <div class="callout warning">
+            <h3>Important limitation</h3>
+            <p>No current AI visibility approach can claim exhaustive statistical representation of all LLM travel queries unless it is benchmarked against real query logs. The recommended standard is transparent directional measurement with prompt-library governance, response repeat testing, and search-data calibration.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Notable Coverage or Conversation Examples</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Example Type</th>
+                <th>What to Capture</th>
+                <th>Why It Matters</th>
+                <th>PR Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Travel guide inclusion</td>
+                <td>Publication, article title, ranking language, cited brand attributes.</td>
+                <td>Guides are likely source material for “best hotel” and “where should I stay” AI answers.</td>
+                <td>Prioritize editors who update destination and category guides frequently.</td>
+              </tr>
+              <tr>
+                <td>Wellness feature</td>
+                <td>Spa proposition, treatment detail, wellbeing proof points, expert quotes.</td>
+                <td>Specific claims make AI responses more concrete and recommendation-ready.</td>
+                <td>Pitch differentiated wellness evidence, not generic spa language.</td>
+              </tr>
+              <tr>
+                <td>Awards coverage</td>
+                <td>Award name, category, date, outlet authority, brand mentions.</td>
+                <td>Awards help LLMs justify recommendation confidence and rank brands.</td>
+                <td>Build award amplification into AI visibility tracking windows.</td>
+              </tr>
+              <tr>
+                <td>Review-led narrative</td>
+                <td>Review sentiment, repeated adjectives, service and location themes.</td>
+                <td>Repeated language can shape AI answer summaries even without direct citation.</td>
+                <td>Track message pull-through from reviews into AI-generated descriptions.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>Recommended Client-Facing Takeaways</h2>
+        <div class="grid-2">
+          <div>
+            <h3>What to say now</h3>
+            <ul>
+              <li>The POC is directionally useful, but the methodology should be framed as prompt-cluster measurement rather than exhaustive LLM search representation.</li>
+              <li>Prompt quality improves materially when clusters combine business priorities, traveller personas, real search data, and repeated AI response testing.</li>
+              <li>Earned media can be linked to AI visibility through citation tracking, semantic overlap, publication authority, and time-lagged visibility movement.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>What to build next</h3>
+            <ul>
+              <li>Create a governed prompt library for each residential travel sector and category.</li>
+              <li>Add source capture to each AI response: citations, mentioned publications, repeated claims, and unsupported claims.</li>
+              <li>Integrate Meltwater coverage data to identify the outlets, journalists, and themes most likely to improve AI recommendation visibility.</li>
+              <li>Run monthly trend reporting to test whether earned coverage gains precede AI visibility gains.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="footer-note">POC note: This dashboard uses illustrative values because the referenced Claude artifact and live Meltwater retrieval were not available in this environment. The structure is designed so production metrics can be dropped in once AI response capture and Meltwater exports are connected.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
